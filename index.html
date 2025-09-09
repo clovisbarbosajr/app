@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Imagens Profissional</title>
+    <link rel="stylesheet" href="https://techideia.net/genapp/style.css">
+    <style>
+        /* Estilo adicional verde-limão futurista */
+        :root {
+            --primary-color: #39FF14; /* Verde-limão futurista */
+            --background-color: #0a0a0a;
+            --panel-background: #121212;
+            --input-background: #1a1a1a;
+            --text-color: #e0e0e0;
+            --text-muted: #888;
+            --accent-color: #1f1f1f;
+            --border-color: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif; /* Fonte mais moderna */
+        }
+
+        .left-panel, .right-panel {
+            background-color: var(--panel-background);
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .prompt-input, .prompt-input:focus {
+            background-color: var(--input-background);
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .generate-btn, .mode-btn.active {
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: 600;
+        }
+        
+        .generate-btn:hover {
+             filter: brightness(1.1);
+        }
+
+        .mode-btn {
+            background-color: var(--accent-color);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .function-card {
+            background-color: var(--accent-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .function-card.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+            color: var(--primary-color);
+        }
+        
+        .result-placeholder {
+            border: 2px dashed var(--border-color);
+        }
+
+        .action-btn, .modal-btn {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+        .modal-btn.download {
+            background-color: var(--primary-color);
+            color: #000;
+        }
+
+        /* Regras de ícone */
+        .function-card .icon { 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            margin-bottom:6px; 
+            opacity:.9 
+        }
+        .function-card .icon svg { 
+            width:22px; 
+            height:22px; 
+        }
+        .mode-btn { 
+            text-transform: uppercase; 
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.18.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <h1 class="panel-title">🎨 Mestres AI Studio</h1>
+            <p class="panel-subtitle">Gerador profissional de imagens</p>
+
+            <div class="prompt-section">
+                <div class="section-title">Qual a sua ideia:</div>
+                <textarea id="prompt" class="prompt-input" placeholder="Ex: Um mestre da IA demitindo 30 empregados..."></textarea>
+            </div>
+
+            <div class="mode-toggle">
+                <button class="mode-btn active" data-mode="create">CRIAR</button>
+                <button class="mode-btn" data-mode="edit">EDITAR</button>
+            </div>
+
+            <div id="createFunctions" class="functions-section">
+                <div class="functions-grid">
+                    <div class="function-card active" data-function="free">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19h16M6 3h12v14H6z"/><path d="M8 7h8M8 11h8"/>
+                            </svg>
+                        </div>
+                        <div>Prompt</div>
+                    </div>
+                    <div class="function-card" data-function="sticker">
+                         <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 3h7l7 7v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/>
+                                <path d="M14 3v5a2 2 0 0 0 2 2h5"/>
+                            </svg>
+                        </div>
+                        <div>Figura</div>
+                    </div>
+                    <div class="function-card" data-function="text">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 6h16M10 6v12M14 6v12M6 18h12"/>
+                            </svg>
+                        </div>
+                        <div>Logo</div>
+                    </div>
+                    <div class="function-card" data-function="comic">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 5h12v10H3z"/><path d="M15 7l6-2v10l-6 2z"/><path d="M5 9h8M5 12h6"/>
+                            </svg>
+                        </div>
+                        <div>Desenho</div>
+                    </div>
+                    <div class="function-card" data-function="thumbnail">
+                        <div class="icon" aria-hidden="true">🎬</div>
+                        <div>Thumbnail</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="editFunctions" class="functions-section" style="display: none;">
+                <div class="functions-grid">
+                    <div class="function-card active" data-function="add-remove">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                        </div>
+                        <div>Adicionar</div>
+                    </div>
+                    <div class="function-card" data-function="retouch">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 22l6-6"/><path d="M3 16l5 5"/><path d="M14.5 2.5l7 7-9.5 9.5H5v-7z"/>
+                            </svg>
+                        </div>
+                        <div>Retoque</div>
+                    </div>
+                    <div class="function-card" data-function="style">
+                        <div class="icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a7 7 0 1 1-10.8-8.4"/>
+                            </svg>
+                        </div>
+                        <div>Estilo</div>
+                    </div>
+                    <div class="function-card" data-function="compose" data-requires-two="true">
+                        <div class="icon" aria-hidden="true">
+                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="7" width="10" height="10" rx="1"/><rect x="11" y="3" width="10" height="10" rx="1"/>
+                            </svg>
+                        </div>
+                        <div>Mesclar</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="twoImagesSection" class="functions-section" style="display: none;">
+                <div>📸 Duas Imagens Necessárias</div>
+                <div class="upload-area-dual" onclick="document.getElementById('imageUpload1').click()">
+                    <div>📁</div>
+                    <div>Primeira Imagem</div>
+                    <div class="upload-text">Clique para selecionar</div>
+                    <input type="file" id="imageUpload1" accept="image/*" onchange="handleImageUpload(this, 'imagePreview1', 1)" style="display: none;">
+                    <img id="imagePreview1" class="image-preview">
+                </div>
+                <div class="upload-area-dual" onclick="document.getElementById('imageUpload2').click()">
+                     <div>📁</div>
+                    <div>Segunda Imagem</div>
+                    <div class="upload-text">Clique para selecionar</div>
+                    <input type="file" id="imageUpload2" accept="image/*" onchange="handleImageUpload(this, 'imagePreview2', 2)" style="display: none;">
+                    <img id="imagePreview2" class="image-preview">
+                </div>
+                <button class="back-btn" onclick="backToEditFunctions()">← Voltar para Edição</button>
+            </div>
+            
+            <div class="dynamic-content" style="display: none;">
+                <div id="uploadArea" class="upload-area" onclick="document.getElementById('imageUpload').click()">
+                    <div>📁</div>
+                    <div>Clique ou arraste uma imagem</div>
+                    <div class="upload-text">PNG, JPG, WebP (máx. 10MB)</div>
+                    <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(this, 'imagePreview', 1)" style="display: none;">
+                    <img id="imagePreview" class="image-preview">
+                </div>
+            </div>
+
+            <button id="generateBtn" class="generate-btn" onclick="generateImage()">
+                <div class="spinner"></div>
+                <span class="btn-text">🚀 Gerar Imagem</span>
+            </button>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+            <div id="resultPlaceholder" class="result-placeholder">
+                <div class="result-placeholder-icon">🎨</div>
+                <div>Sua obra de arte aparecerá aqui</div>
+            </div>
+            
+            <div id="loadingContainer" class="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Gerando sua imagem...</div>
+            </div>
+
+            <div id="imageContainer" class="image-container">
+                <img id="generatedImage" class="generated-image">
+                <div class="image-actions">
+                    <button class="action-btn" onclick="editCurrentImage()" title="Editar">✏️</button>
+                    <button class="action-btn" onclick="downloadImage()" title="Download">💾</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE MODAL -->
+    <div id="mobileModal" class="mobile-modal">
+        <div class="modal-content">
+            <img id="modalImage" class="modal-image">
+            <div class="modal-actions">
+                <button class="modal-btn edit" onclick="editFromModal()">✏️ Editar</button>
+                <button class="modal-btn download" onclick="downloadFromModal()">💾 Salvar</button>
+                <button class="modal-btn new" onclick="newImageFromModal()">✨ Nova Imagem</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
